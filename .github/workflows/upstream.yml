@@ -33,12 +33,11 @@ jobs:
         if: steps.check.outputs.status == '2'
         run: exit 1
       # One PR at a time, on a branch rebuilt from master each week while anything is
-      # behind. A PR opened with GITHUB_TOKEN does not trigger skills.yml, so validate here.
+      # behind.
       - name: Propose the update
         if: steps.check.outputs.status == '1'
         run: |
           ./upstream.sh pull
-          ./validate.sh
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git switch -C "$BRANCH"

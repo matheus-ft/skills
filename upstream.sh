@@ -62,6 +62,11 @@ pull() {
     head=$(latest "$repo" "$src") || return 2
     tmp=$(mktemp -d)
     files_at "$repo" "$src" "$head" >"$tmp/list" || return 2
+    # Upstream moved or dropped it: pulling would empty our copy.
+    if ! cut -f1 "$tmp/list" | grep -qxF SKILL.md; then
+      echo "ERROR:   $dir: no SKILL.md in $src at $repo" >&2
+      return 2
+    fi
     while IFS=$'\t' read -r f sha; do
       mkdir -p "$tmp/files/$(dirname "$f")"
       gh api "repos/$repo/contents/$src/$f?ref=$head" </dev/null \

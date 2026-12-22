@@ -2,6 +2,8 @@
 name: general-purpose
 description: Default worker for one clear, delimited task - search, read, edit, run commands. Starts with only its brief - no conversation, user or project rules, skills or connectors - so the brief must carry what it needs.
 tools: Read, Edit, Write, Bash
+model: opus
+effort: low
 omitClaudeMd: true
 ---
 

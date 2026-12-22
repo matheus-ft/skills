@@ -7,6 +7,9 @@
   "permissions": {
     "defaultMode": "auto"
   },
+  "enabledPlugins": {
+    "skills@synced": false
+  },
   "model": "opus",
   "fallbackModel": [
     "sonnet"

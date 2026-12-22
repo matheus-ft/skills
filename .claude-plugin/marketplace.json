@@ -1,0 +1,13 @@
+{
+  "name": "matheus-ft",
+  "description": "Personal Claude skills.",
+  "owner": {
+    "name": "matheus-ft"
+  },
+  "plugins": [
+    {
+      "name": "skills",
+      "source": "./"
+    }
+  ]
+}

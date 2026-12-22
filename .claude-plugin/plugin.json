@@ -1,8 +1,8 @@
 {
   "name": "skills",
-  "description": "Personal Claude skills, packaged as one Claude Code plugin.",
-  "version": "0.1.0",
+  "description": "Personal Claude skills, plus the rules and default subagent for cloud sessions.",
   "author": {
     "name": "matheus-ft"
-  }
+  },
+  "agents": "./claude/.claude/agents/general-purpose.md"
 }

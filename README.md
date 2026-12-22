@@ -1,24 +1,40 @@
 # skills
 
 Source of truth for my Claude setup: the skills, plus the Claude Code config that
-loads them (settings, rules, status line).
+loads them (settings, rules, agents, status line). Pushing to `master` publishes it.
 
-## How skills reach Claude
+## How it reaches Claude
 
-|                       | Reaches                                                 | How it gets there                                                                                                  |
-| --------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| **`skills/` here**    | Claude Code                                             | `~/.claude/skills`, stowed from [`claude/`](#claude-code-config)                                                   |
-| **Account skills**    | claude.ai chat, Desktop, Cowork, Design, _and_ Claude Code | zip uploaded at claude.ai → Settings → Capabilities → Skills; Claude Code downloads them into `~/.claude/skills/synced/` |
+| Where                               | Skills                     | Rules and subagent       |
+| ----------------------------------- | -------------------------- | ------------------------ |
+| **Claude Code, this machine**       | stow link, live on save    | stow link, live on save  |
+| **claude.ai chat, Desktop, Cowork** | plugin, synced from GitHub | do not apply             |
+| **Claude Code, cloud sessions**     | the same plugin            | the same plugin          |
 
-The sync is one-way, account → Claude Code, and the upload is manual: there is no API
-for it. A skill uploaded from here therefore shows up in Claude Code twice, the local
-copy under its short name and the synced one as `anthropic-skills:<name>`. So only
-skills meant for chat go up. Most skills here are Claude Code-only and stay off the
-account. `package.sh` makes the upload cheap; `drift.sh` polices it.
+### claude.ai
+
+The repo is a plugin marketplace holding one plugin, itself. Once per account, at
+[claude.ai/customize/plugins](https://claude.ai/customize/plugins): **Add → Add
+marketplace**, `matheus-ft/skills`, turn on **Sync automatically**, then add the plugin.
+
+- The manifests carry no `version` on purpose: with one, a push reaches nobody until the
+  number changes.
+- The account's plugins also sync down to Claude Code. `settings.json` turns this one off
+  there (`skills@synced`), so the stowed copy is the only one on this machine.
+
+### Cloud sessions
+
+They never see `~/.claude`, so the plugin carries what it can of it:
+
+- **Subagent:** `plugin.json` points at the one in `claude/`. Plugin agents get a prefix,
+  so there it is `skills:general-purpose`, and adds to the built-in instead of replacing it.
+  It names its own model and effort because `settings.json` does not reach cloud.
+- **Rules:** a plugin cannot ship them, so [`hooks/cloud-rules.sh`](hooks/cloud-rules.sh)
+  prints them into the session's context. Hook output is cut at 10,000 characters.
+
+The main thread's model is whatever is picked for the session.
 
 ## The skills, and who wrote them
-
-Some of the skills here may have been taken from elsewhere, and such are credited as below
 
 | Skill             | Taken from                                                                                       | Licence    |
 | ----------------- | ------------------------------------------------------------------------------------------------ | ---------- |
@@ -29,59 +45,41 @@ Some of the skills here may have been taken from elsewhere, and such are credite
 | `socratic-tutor`  | [janestreet/agent_skills](https://github.com/janestreet/agent_skills/tree/master/socratic-tutor) | MIT        |
 | `unslop`          | [backnotprop/pstack](https://github.com/backnotprop/pstack/tree/main/skills/unslop) (disabled)   | MIT        |
 
-Each carries its upstream licence file in its folder, so the notice ships inside the zip
-too. They are taken verbatim and kept current, as described in
-[Tracking upstream](#tracking-upstream).
+Each carries its upstream licence file in its folder. They are taken verbatim and kept
+current, as described in [Tracking upstream](#tracking-upstream).
 
 ## Layout
 
 ```
-.claude-plugin/plugin.json   makes the repo a single Claude Code plugin
+.claude-plugin/              makes the repo a plugin, and the marketplace that lists it
 skills/<name>/SKILL.md       the skills themselves
-claude/.claude/              stow package for ~/.claude: settings.json, rules/, statusline/
+disabled/<name>/SKILL.md     parked skills: kept and tracked, never loaded
+hooks/                       hands the rules to cloud sessions
+claude/.claude/              stow package for ~/.claude
 claude/.claude/skills        link back to ./skills, so stow wires the skills too
 claude/.claude/sync/         keeps this machine and the config repos in step (below)
-package.sh                   zip skills into dist/ for claude.ai upload
-validate.sh                  the checks that must hold before a skill ships
-drift.sh                     repo vs. Claude Code vs. what is live on the account
 upstream.sh, upstream.tsv    copied skills vs. their upstream repos, and the pins
 .githooks/pre-commit         gitleaks: refuses a commit that carries a credential
-.githooks/pre-push           runs validate.sh and package.sh before letting a push through
-.github/workflows/skills.yml the same checks in CI, as a backstop
-.github/workflows/upstream.yml  upstream.sh weekly, proposing updates as a PR
-disabled/<name>/SKILL.md     parked skills: kept, but never loaded or packaged
-dist/                        build output, gitignored
+.github/workflows/           gitleaks again as a backstop; upstream.sh weekly, as a PR
 ```
 
-`skills/` is a fixed directory name — Claude Code's plugin loader looks for exactly
-that. Each folder name must match the `name:` in its `SKILL.md`; `package.sh` enforces
-it, because a mismatch is the usual silent upload rejection.
-
-To switch a skill off without losing it, move its folder to `disabled/`; move it back to
-switch it on. That only covers Claude Code. A copy uploaded to the account stays live until
-it is toggled off at claude.ai.
-
-`skills/synced/` is not ours. Claude Code downloads the account skills into
-`~/.claude/skills/synced/`, and the link routes that copy into this repo. It is
-gitignored, and all three scripts skip it.
+`skills/synced/` and `skills/.trash/` are not ours: Claude Code keeps its copy of the
+account's own skills there, and the link routes them into this repo. Both are gitignored.
 
 ## Adding or editing a skill
 
-1. `skills/<name>/SKILL.md`, with `name:` matching the folder and a `description:` that
-   says when to trigger.
-2. **Claude Code picks it up on the next session** — the stowed link takes care of it.
-3. Only if it is meant for chat too: `./package.sh <name>`, then upload `dist/<name>.zip`.
-4. `./drift.sh` to confirm what is live matches what is here.
+Create `skills/<name>/SKILL.md` with a `name:` matching the folder and a `description:`
+that says when to trigger. `claude plugin validate .` warns when a description is missing,
+which otherwise fails silently. To switch a skill off everywhere, move its folder to
+`disabled/`.
 
-`claude plugin validate .` checks the manifest after touching `plugin.json`.
+If it came from someone else, add it to the credits table above, add a line to
+`upstream.tsv` with `-` as the commit, and run `./upstream.sh pull <name>`. Only copy what
+its licence allows to be redistributed, since this repo is public: Anthropic's document
+skills (`docx`, `pdf`, `pptx`, `xlsx`) are all rights reserved.
 
-If the skill came from someone else, add it to the credits table above, add a line to
-`upstream.tsv` with `-` as the commit, and run `./upstream.sh pull <name>`.
-
-Only copy what its licence allows to be redistributed, since this repo is public.
-Anthropic's document skills (`docx`, `pdf`, `pptx`, `xlsx`) are all rights reserved;
-others such as `learn` and `frontend-design` are Apache 2.0. If a copied skill also goes
-up to claude.ai, upload this copy and remove the one installed from Anthropic.
+Chat runs skills without a working directory or a repo, and ignores
+`disable-model-invocation` and `argument-hint`.
 
 ## Tracking upstream
 
@@ -125,13 +123,15 @@ never hears about it.
 
 ## Claude Code config
 
+Once per clone:
+
 ```sh
 stow --dir ~/Projects/skills --target ~ claude
+git config core.hooksPath .githooks   # needs gitleaks
 ```
 
-Stow folds into the existing `~/.claude` instead of replacing it, linking each entry
-individually. If `~/.claude/skills` already exists as a real directory or a link not owned
-by stow, move it aside first; stow refuses to replace it.
+Stow links each entry into the existing `~/.claude`, and refuses to replace a real
+directory: move it aside first. Run it again after adding a top-level entry to `claude/.claude/`.
 
 `rules/` replaces a `~/.claude/CLAUDE.md`: instructions every session loads, one file per
 topic. They are not skills because a skill loads only when its description matches,
@@ -156,115 +156,3 @@ test -L ~/.claude/settings.json || stow -R --dir ~/Projects/skills --target ~ cl
 ```
 
 `Enter` in `/effort` or `/model` saves there too; `s` changes it for the session only.
-
-## Consumers
-
-### Claude Code, this machine — stow
-
-See [Claude Code config](#claude-code-config). `~/.claude/skills.bak` is kept
-deliberately, as the only copy of whatever was installed before this repo existed.
-
-Verify after any change to the link:
-
-```sh
-claude -p "Output only the names of skills available to you via the Skill tool, one per line." --model haiku
-```
-
-Skills with `disable-model-invocation: true` will **not** appear in that list — they are
-slash-command only (e.g. `grill-me` being absent is correct, not a broken link).
-
-### Claude Code, other machines — plugin
-
-The repo is a valid plugin, so `--plugin-dir` works against a clone immediately:
-
-```sh
-claude --plugin-dir ~/Projects/skills
-```
-
-For `claude plugin marketplace add <user>/skills`, the repo additionally needs
-`.claude-plugin/marketplace.json` listing itself:
-
-```json
-{
-  "name": "skills",
-  "owner": { "name": "matheus-ft" },
-  "plugins": [{ "name": "skills", "source": "./" }]
-}
-```
-
-### chat / Cowork / Design — manual upload
-
-```sh
-./package.sh grilling           # one skill
-./package.sh grilling handoff   # several
-./package.sh                    # every skill, rarely wanted: most are Claude Code-only
-```
-
-Then drag `dist/<name>.zip` into claude.ai → Settings → Capabilities → Skills. There is
-no API for this; it is a browser step every time.
-
-## Checking drift
-
-```sh
-./drift.sh
-```
-
-Reports the repo against both consumers. The account side reads Claude Desktop's
-read-only sync cache under `~/Library/Application Support/Claude/` — the only local
-evidence of what is actually live on the account, since nothing exposes that over an
-API. It is empty until Desktop has run at least once. `drift.sh` never writes there;
-editing that cache directly is pointless because sync overwrites it. Claude Code-only
-skills show as `NOT UPLOADED`, which is expected for them.
-
-## Automation
-
-The upload itself cannot be automated, so everything around it is.
-
-`validate.sh` is the gate. It rejects a folder whose name disagrees with the `name:` in
-its `SKILL.md`, a skill with no `description:`, and a plugin manifest that is not usable.
-All three fail silently in real use — a name mismatch is refused by the uploader without
-saying why, and a skill with no description loads and then never triggers.
-
-Enable the hook once per clone:
-
-```sh
-git config core.hooksPath .githooks
-```
-
-`pre-commit` runs [gitleaks](https://github.com/gitleaks/gitleaks) (`brew install
-gitleaks`) on what is staged, and refuses the commit if it looks like a token or key: the
-repo is public, and a pushed secret has to be rotated, not just deleted. `~/.dotfiles`
-carries the same hook. `pre-push` then runs `validate.sh` and rebuilds `dist/` on every push, so the zips on
-disk always match the commit. `--no-verify` skips it when you need to.
-
-CI (`skills.yml`) runs the same `validate.sh` on every push and pull request. It is a
-backstop for the times the hook does not run: a fresh clone before `core.hooksPath` is
-set, or a push with `--no-verify`. Building the zips stays local, since the upload they
-feed is a browser step on this machine anyway. Its `secrets` job runs gitleaks over the
-whole history, as the same kind of backstop for `pre-commit`.
-
-## Portability
-
-Account skills run without a working directory, a shell, or a repo. Anything that
-assumes one of those is Claude Code-only, and earns a note here when it lands.
-
-`disable-model-invocation` and `argument-hint` are Claude Code-only frontmatter keys.
-Harmless elsewhere — ignored, not rejected.
-
-`claude/` is Claude Code-only as a whole. Chat's nearest equivalent to `rules/` is the
-profile preferences at claude.ai, pasted by hand.
-
-## What this repo does not cover
-
-It is the source of truth for _my_ setup, not an inventory of everything Claude has.
-Deliberately outside it:
-
-- **Skills installed from Anthropic** — `learn`, `morning`, `skill-creator`, `docx`,
-  `pdf`, `pptx`, `xlsx`, `schedule`, `setup-cowork`, `explain-usage`,
-  `consolidate-memory`, `import-memory`. Account-side, managed at claude.ai, and synced
-  into Claude Code. `drift.sh` lists them under "account-only" so they stay visible
-  without being vendored.
-- **`~/Claude/Scheduled/*`** — scheduled-run wrappers. They stay put: each one is an
-  instruction specific to its schedule, not a skill.
-- **Claude Code's own built-in skills** (`code-review`, `dataviz`, `artifact-*`, …) —
-  shipped with the CLI.
