@@ -136,7 +136,13 @@ by stow, move it aside first; stow refuses to replace it.
 `rules/` replaces a `~/.claude/CLAUDE.md`: instructions every session loads, one file per
 topic. They are not skills because a skill loads only when its description matches,
 and these must shape every turn. [`models.md`](claude/.claude/rules/models.md) decides
-which model takes which work; effort stays unset so each model keeps its own default.
+how much effort goes where. The main thread's effort stays unset so the
+model keeps its own default; `settings.json` fixes the model and default effort of subagents.
+
+[`agents/general-purpose.md`](claude/.claude/agents/general-purpose.md) replaces the
+built-in agent of that name. The built-in one starts with every connector, skill and rule
+of the session, which costs far more than a typical task; ours starts with four tools and
+its brief.
 
 The status line needs `jq` and `git`; notes and a fixture preview in
 [`claude/.claude/statusline/README.md`](claude/.claude/statusline/README.md).

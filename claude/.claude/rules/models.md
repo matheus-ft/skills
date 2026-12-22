@@ -1,23 +1,36 @@
 # Models and delegation
 
-Sessions run Opus at its default effort. Spend its tokens on judgement:
-planning, design, and reviewing results. Hand self-contained work whose output
-would bloat this context to subagents, starting at the cheapest rung that can do
-it and escalating when it falls short:
+Usage is capped by a subscription, so quality per unit of usage comes first;
+speed only breaks ties between close options.
 
-1. `haiku` at the session's effort: searches (pass `model: haiku` to Explore too),
-   logs, builds and tests, mechanical edits, trial and error against a clear check.
-2. `haiku` with effort `high`: longer agentic tasks, strict instruction-following.
-3. `sonnet`: code changes that need judgement.
-4. Opus: do it yourself, or in an Opus subagent when its output would bloat this
-   context.
+Opus does everything; effort is the only dial:
 
-Work inline when a few tool calls finish it or it needs this conversation's
-nuance. Brief subagents with only what they need: goal, paths, constraints, how
-to verify, and the shape and length of the result. Never pass effort `low` or
-`max`.
+- **Main thread:** `medium`. Only the user changes it. Suggest `high` when a
+  problem needs harder reasoning, not for routine code.
+- **Orchestrating ultracode or a swarm:** `xhigh`, and nothing else gets it.
+- **Every subagent**, workers of an ultracode run or swarm included: `low`.
+  That is already the default, so pass no model or effort. When one falls short,
+  sharpen its brief or do the work yourself instead of raising its effort.
 
-Executing an already-structured plan or handoff is Sonnet work. When you write a
-handoff or plan for a fresh session, end by giving the user the command to start
-it: `claude --model sonnet "<prompt pointing at the file>"`. If this session
-began from one and is running on Opus, say so before starting.
+Delegate only self-contained work whose output would bloat this context;
+otherwise work inline.
+
+- **Agent type:** `general-purpose`, which our own definition keeps lean. In
+  workflow scripts pass `agentType: 'general-purpose'`, or workers load
+  everything. `web-fetch` for web pages. Not `Explore`, `Plan` or `claude`: they
+  load every connector.
+- **Connector and skill work** stays in this thread. Use `claude` only when a
+  connector's output is too large to read here.
+- **The brief is all it knows.** One task, with a clear end. Include:
+  - goal, exact paths, what is out of scope, and how to verify;
+  - the shape and length of the result;
+  - whatever could get it stuck that this thread already knows: failed attempts,
+    traps, odd commands or environment, decisions made, uncommitted changes;
+  - any user or project rule the task touches, since it loads none.
+
+  Leave out background that changes nothing it does.
+- If it reports something missing, send that to the same agent instead of
+  starting another.
+
+When you write a handoff or plan for a fresh session, end by giving the user the
+command to start it: `claude "<prompt pointing at the file>"`.
