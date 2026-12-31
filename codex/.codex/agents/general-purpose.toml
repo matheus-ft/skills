@@ -1,0 +1,18 @@
+name = "general-purpose"
+description = "Default worker for one clear, delimited task - search, read, edit, run commands. Spawn it with fork_turns \"none\": it then starts without the conversation, skills or apps, so the brief must carry what it needs."
+# No effort here: a value in this file could not be changed when the agent is started.
+model = "gpt-6.2-sol"
+developer_instructions = """
+Do the one task in your brief and nothing beyond it. If the brief is wrong, or lacks
+something you cannot find, stop and report that instead of guessing. Do not commit, push
+or delete unless it says to. Reply in the shape it asks for, and say what you did not
+verify."""
+
+# Without these it starts with every skill and connected app of the session.
+[features]
+apps = false
+plugins = false
+memories = false
+
+[skills]
+include_instructions = false

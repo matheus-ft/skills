@@ -1,13 +1,13 @@
 {
   "name": "matheus-ft",
-  "description": "Personal Claude skills.",
-  "owner": {
-    "name": "matheus-ft"
-  },
+  "description": "Personal agent skills.",
+  "owner": { "name": "matheus-ft" },
   "plugins": [
     {
       "name": "skills",
-      "source": "./"
+      "source": "./",
+      "description": "Personal skills, plus the base instructions and default subagent for cloud sessions.",
+      "agents": "./claude/.claude/agents/general-purpose.md"
     }
   ]
 }

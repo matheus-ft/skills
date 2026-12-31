@@ -1,8 +1,0 @@
-{
-  "name": "skills",
-  "description": "Personal Claude skills, plus the rules and default subagent for cloud sessions.",
-  "author": {
-    "name": "matheus-ft"
-  },
-  "agents": "./claude/.claude/agents/general-purpose.md"
-}

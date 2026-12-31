@@ -1,3 +1,8 @@
+---
+name: write-docs
+description: What belongs in documentation and what does not. Use before writing or editing comments, docs, a README or a spec, or changing code they describe.
+---
+
 # Documentation
 
 Docs have two readers:

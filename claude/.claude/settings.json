@@ -10,6 +10,7 @@
   "enabledPlugins": {
     "skills@synced": false
   },
+  "syncClaudeAiSkills": false,
   "model": "opus",
   "fallbackModel": [
     "sonnet"
