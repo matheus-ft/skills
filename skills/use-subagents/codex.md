@@ -12,7 +12,7 @@ Use the normal effort unless the user asks for high.
    effort from the table:
    `{"providerInstanceId": "antigravity", "model": "gemini-helium", "options": {"thought_level": "medium"}}`.
 2. **Sol, through the `general-purpose` agent,** when there is no `delegate_task`, or for the
-   rest of the thread once Helium is unavailable or fails with a usage limit.
+   rest of the thread once Helium is unavailable.
    - Its file sets the model. Always pass `reasoning_effort`.
    - Spawn it with `fork_turns: "none"`. The default hands it this whole thread, and
      this thread's model and effort with it.

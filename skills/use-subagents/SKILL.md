@@ -17,6 +17,16 @@ Agent types, models and efforts depend on the client. Read the file for yours:
   - any user or project rule the task touches, since it may load none.
 
   Leave out background that changes nothing it does.
+- **Subagents push nothing** unless their brief says to. Put that in the brief, since not
+  every agent type starts out knowing it.
+- **Review of large or hard-to-undo work** goes to an agent that did not write it. Give it
+  the request and the diff, new files included. Ask only for gaps that affect correctness,
+  not style: a reviewer asked for problems always finds some.
+  - The reviewer is Gemini, unless Gemini wrote the work: `delegate_task` (T3 Code) with
+    the Helium `target` in [`codex.md`](codex.md). The rest of that file is only for Codex.
+  - If Gemini wrote it or is unavailable, use another provider the same way
+    (`orchestrator_capabilities` lists them), else a fresh agent of your own. Say which
+    one reviewed.
 - If it reports something missing, send that to the same agent instead of
   starting another.
 - When it falls short, sharpen its brief or do the work yourself instead of

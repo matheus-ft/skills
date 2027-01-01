@@ -5,7 +5,11 @@
     "CLAUDE_CODE_SUBAGENT_EFFORT": "low"
   },
   "permissions": {
-    "defaultMode": "auto"
+    "defaultMode": "auto",
+    "deny": [
+      "Read(//**/.env)",
+      "Read(//**/.env.local)"
+    ]
   },
   "enabledPlugins": {
     "skills@synced": false
