@@ -1,7 +1,7 @@
 # Antigravity
 
 The install links [`base-instructions.md`](../base-instructions.md), followed in every session,
-and [`skills/`](../skills/) into `~/.gemini/config`.
+[`skills/`](../skills/) and the `general-purpose` subagent into `~/.gemini/config`.
 
 - `/grill-me` runs Antigravity's built-in command, which wins over a skill of the same name.
   Type `/grilling` for the one in this repo.

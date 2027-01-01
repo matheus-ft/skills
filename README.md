@@ -2,19 +2,22 @@
 
 The home of the agentic tools I use, trying to not tie them to any model or provider.
 
-| Path                                           | What it is                                            |
-| ---------------------------------------------- | ----------------------------------------------------- |
-| [`base-instructions.md`](base-instructions.md) | loaded in every session, so kept short                |
-| [`skills/`](skills/)                           | loaded when a task calls for them                     |
-| [`disabled/`](disabled/)                       | parked skills, never loaded                           |
-| [`claude/`](claude/)                           | Claude Code, claude.ai, cloud sessions                |
-| [`codex/`](codex/)                             | Codex and the ChatGPT desktop app                     |
-| [`gemini/`](gemini/)                           | Antigravity CLI                                       |
+| Path                                                   | What it is                                                |
+| ------------------------------------------------------ | --------------------------------------------------------- |
+| [`base-instructions.md`](base-instructions.md)         | loaded in every session, so kept short                    |
+| [`subagent-instructions.md`](subagent-instructions.md) | followed by the `general-purpose` subagent of each client |
+| [`skills/`](skills/)                                   | loaded when a task calls for them                         |
+| [`disabled/`](disabled/)                               | parked skills, never loaded                               |
+| [`claude/`](claude/)                                   | Claude Code, claude.ai                                    |
+| [`codex/`](codex/)                                     | Codex and the ChatGPT desktop app                         |
+| [`gemini/`](gemini/)                                   | Antigravity CLI                                           |
 
 ## Install
 
 `stow` puts links in the home folder that point at this repo. Each client then reads these
 files directly, so an edit here takes effect as soon as it is saved locally.
+The exception is `subagent-instructions.md`: run [`sync-agents.sh`](sync-agents.sh) after
+editing it.
 
 1. Clone this repo to `~/Projects/skills`, and install `stow` and `gitleaks`.
 2. If `~/.claude/skills`, `~/.agents/skills` or `~/.codex/agents` already exists as a normal

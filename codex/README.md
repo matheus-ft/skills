@@ -3,8 +3,7 @@
 ## What Codex gets
 
 The install step (sym)links these into the home folder. The ChatGPT desktop app reads them too.
-ChatGPT on the web and mobile, and Codex cloud tasks, cannot see this computer's files, so
-they get none of it.
+ChatGPT on the web and mobile cannot see this computer's files, so it gets none of it.
 
 | In this repo                                                         | What it does                                      |
 | -------------------------------------------------------------------- | ------------------------------------------------- |

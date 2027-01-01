@@ -6,8 +6,7 @@
     {
       "name": "skills",
       "source": "./",
-      "description": "Personal skills, plus the base instructions and default subagent for cloud sessions.",
-      "agents": "./claude/.claude/agents/general-purpose.md"
+      "description": "Personal skills."
     }
   ]
 }

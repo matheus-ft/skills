@@ -4,7 +4,8 @@ Stow package for `~/.claude`. [`statusline/`](.claude/statusline/README.md) has 
 
 - **Rules:** `rules/` stands in for a `~/.claude/CLAUDE.md`.
 - **Subagent:** [`general-purpose.md`](.claude/agents/general-purpose.md) replaces the
-  built-in one, which starts with every connector, skill and rule of the session.
+  built-in one, which starts with every connector, skill and rule of the session. Its model
+  and effort are in `settings.json`, which sets them for every subagent.
 - **Sync:** at session start [`sync.sh`](.claude/sync/sync.sh) fast-forwards the repos in
   `sync/repos` when nothing local is pending. It never pushes: they are public, and that
   would skip the review.
@@ -13,9 +14,9 @@ Stow package for `~/.claude`. [`statusline/`](.claude/statusline/README.md) has 
 - **`settings.json`** is rewritten by `/config`, `/effort` and `/model`. If a write replaces
   the link, run the install again with `stow -R`.
 
-## claude.ai and cloud sessions
+## claude.ai
 
-Both get the repo as a plugin, defined in
+It gets the skills as a plugin, defined in
 [`marketplace.json`](../.claude-plugin/marketplace.json). Once per account, at
 [claude.ai/customize/plugins](https://claude.ai/customize/plugins): add the marketplace
 `matheus-ft/skills`, turn on **Sync automatically**, add the plugin.
@@ -27,5 +28,3 @@ Both get the repo as a plugin, defined in
   stowed copy.
 - Chat gets the skills but not the base instructions. Those are pasted into the account's own
   instructions.
-- Cloud sessions never see `~/.claude`, so [`cloud-rules.sh`](../hooks/cloud-rules.sh) hands
-  them the base instructions, and the subagent names its own model and effort.

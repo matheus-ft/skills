@@ -23,7 +23,7 @@ Agent types, models and efforts depend on the client. Read the file for yours:
   the request and the diff, new files included. Ask only for gaps that affect correctness,
   not style: a reviewer asked for problems always finds some.
   - The reviewer is Gemini, unless Gemini wrote the work: `delegate_task` (T3 Code) with
-    the Helium `target` in [`codex.md`](codex.md). The rest of that file is only for Codex.
+    the Helium `target` below.
   - If Gemini wrote it or is unavailable, use another provider the same way
     (`orchestrator_capabilities` lists them), else a fresh agent of your own. Say which
     one reviewed.
@@ -31,3 +31,24 @@ Agent types, models and efforts depend on the client. Read the file for yours:
   starting another.
 - When it falls short, sharpen its brief or do the work yourself instead of
   raising its effort.
+
+## Current models
+
+Chosen for the models and plans available now, so expect them to change. Names and efforts
+for subagents are only here and, for Claude Code, in `settings.json`.
+
+| | Normal | High | Why |
+|---|---|---|---|
+| Opus 5.6 | low | | This version works well at this effort. A newer one may need another effort, so the user picks it. |
+| Helium | medium | high | Better than Hydrogen. Neon, or high every time, would use too much of the allowance. |
+| Sol | low | medium | Stands in for Helium. Any recent version is good enough, so take the newest one on offer. |
+
+Use high only when the user asks. How to start each:
+
+- **Opus**, in Claude Code: pass no model or effort. The settings already do.
+- **Helium**, in T3 Code: `delegate_task` with this `target`:
+  `{"providerInstanceId": "antigravity", "model": "gemini-helium", "options": {"thought_level": "medium"}}`.
+- **Helium**, in Antigravity: `invoke_subagent` with `Model: "Gemini Helium (Medium)"`.
+- **Sol**, in Codex: `spawn_agent` with `model` and `reasoning_effort`.
+
+If a name is refused, use the closest model on offer and tell the user.
