@@ -6,9 +6,6 @@ Stow package for `~/.claude`. [`statusline/`](.claude/statusline/README.md) has 
 - **Subagent:** [`general-purpose.md`](.claude/agents/general-purpose.md) replaces the
   built-in one, which starts with every connector, skill and rule of the session. Its model
   and effort are in `settings.json`, which sets them for every subagent.
-- **Sync:** at session start [`sync.sh`](.claude/sync/sync.sh) fast-forwards the repos in
-  `sync/repos` when nothing local is pending. It never pushes: they are public, and that
-  would skip the review.
 - **Anthropic's own skills are off** (`syncClaudeAiSkills`). Claude Code would download them
   into `skills/synced/`, inside this repo, and Codex would load them too.
 - **`settings.json`** is rewritten by `/config`, `/effort` and `/model`. If a write replaces

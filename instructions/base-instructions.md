@@ -15,8 +15,8 @@
 - Lasting facts go in shared files, which I can review and every model can read. When you
   learn something a fresh session would need and could not find, propose the exact text and
   where it goes, and write it once I agree:
-  - how agents should work in every project: `~/Projects/skills/base-instructions.md`,
-    which is public;
+  - how agents should work in every project:
+    `~/Projects/skills/instructions/base-instructions.md`, which is public;
   - about me: the profile above;
   - about one project: the doc there that covers it, or the `AGENTS.md` at its root if
     every session needs it.

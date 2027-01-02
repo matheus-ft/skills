@@ -4,8 +4,8 @@
 # Refuses a commit that looks like it carries a credential. This repo is public,
 # and a pushed secret has to be rotated, not just deleted. A false positive can be
 # marked with a "gitleaks:allow" comment on its line, or skipped with --no-verify.
-# It also refuses one where the clients' subagents have different instructions.
-"$(git rev-parse --show-toplevel)/sync-agents.sh" --check || exit 1
+# It also refuses one where the clients' `general-purpose` agents differ from the shared text.
+"$(git rev-parse --show-toplevel)/scripts/copy-general-purpose-agent.sh" --check || exit 1
 
 if ! command -v gitleaks >/dev/null; then
   echo "pre-commit: gitleaks not installed (brew install gitleaks), commit not scanned" >&2

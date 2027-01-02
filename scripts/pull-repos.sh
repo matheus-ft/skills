@@ -1,17 +1,22 @@
 #!/usr/bin/env bash
-# SessionStart hook: brings the config repos listed in ./repos up to date, and
-# caches their open PRs for the status line, which shows everything pending.
+# Session-start hook of every client: brings the config repos listed in
+# pull-repos.txt up to date, and caches their open PRs for Claude Code's status
+# line, which shows everything pending.
 #
 # Silent by design. Only a session started inside one of those repos gets a
 # summary in its context; anywhere else the work runs in the background and
 # prints nothing, so unrelated sessions never hear about it.
 #
-#   sync.sh          as the hook: session JSON on stdin
-#   sync.sh --now    run in the foreground and print the summary
+# It never pushes: the repos are public, and that would skip the review.
+#
+#   pull-repos.sh            as the hook: session JSON on stdin
+#   pull-repos.sh --detach   always in the background; for Antigravity, which cannot
+#                            read the summary
+#   pull-repos.sh --now      run in the foreground and print the summary
 set -uo pipefail
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
-cache="${XDG_CACHE_HOME:-$HOME/.cache}/claude-sync"
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/pull-repos"
 mkdir -p "$cache"
 
 # Never prompt and never hang: this runs unattended, possibly offline.
@@ -23,8 +28,9 @@ repos() {
   while IFS= read -r r; do
     [[ -z $r || $r == \#* ]] && continue
     r=${r/#\~/$HOME}
-    [[ -d $r/.git ]] && (cd "$r" && pwd -P)
-  done <"$here/repos"
+    [[ -d $r/.git ]] || continue
+    (cd "$r" && pwd -P)
+  done <"$here/pull-repos.txt"
 }
 
 # Fast-forward only when nothing local could conflict: clean tree, nothing
@@ -88,14 +94,18 @@ summary() {
     rm -f "$cache/pulled"
   fi
   ((${#out[@]})) || return 0
-  echo "Config repos (from ~/.claude/sync/sync.sh). Mention this only if the user's"
+  echo "Config repos (from ~/Projects/skills/scripts/pull-repos.sh). Mention this only if the user's"
   echo "task touches these repos or they ask:"
   printf '%s\n' "${out[@]}"
 }
 
+# With every stream closed, so the session does not wait on it.
+detach() { nohup "$0" --bg </dev/null >/dev/null 2>&1 & }
+
 case ${1:-} in
   --now) sync_all; summary; exit 0 ;;
   --bg)  sync_all; exit 0 ;;
+  --detach) detach; exit 0 ;;
 esac
 
 cwd=$(jq -r '.cwd // empty' 2>/dev/null)
@@ -104,7 +114,6 @@ if [[ -n $top ]] && repos | grep -qxF "$top"; then
   sync_all
   summary
 else
-  # Detached and with every stream closed, so Claude Code does not wait on it.
-  nohup "$0" --bg </dev/null >/dev/null 2>&1 &
+  detach
 fi
 exit 0

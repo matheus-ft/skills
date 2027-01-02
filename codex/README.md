@@ -5,12 +5,12 @@
 The install step (sym)links these into the home folder. The ChatGPT desktop app reads them too.
 ChatGPT on the web and mobile cannot see this computer's files, so it gets none of it.
 
-| In this repo                                                         | What it does                                      |
-| -------------------------------------------------------------------- | ------------------------------------------------- |
-| [`base-instructions.md`](../base-instructions.md)                    | followed in every Codex session                   |
-| [`skills/`](../skills/)                                              | used when a task matches a skill's name, or typed as `$name` |
-| [`general-purpose.toml`](.codex/agents/general-purpose.toml)         | Codex's own subagent. [`codex.md`](../skills/use-subagents/codex.md) says when it is used and at which effort |
-| [`hooks.json`](.codex/hooks.json)                                    | gets the latest version of this repo when a session starts |
+| In this repo                                                   | What it does                                      |
+| -------------------------------------------------------------- | ------------------------------------------------- |
+| [`base-instructions.md`](../instructions/base-instructions.md) | followed in every Codex session                   |
+| [`skills/`](../skills/)                                        | used when a task matches a skill's name, or typed as `$name` |
+| [`general-purpose.toml`](.codex/agents/general-purpose.toml)   | Codex's own subagent. [`codex.md`](../skills/use-subagents/codex.md) says when it is used and at which effort |
+| [`hooks.json`](.codex/hooks.json)                              | gets the latest version of this repo when a session starts |
 
 ## One step after installing
 

@@ -2,28 +2,29 @@
 
 The home of the agentic tools I use, trying to not tie them to any model or provider.
 
-| Path                                                   | What it is                                                |
-| ------------------------------------------------------ | --------------------------------------------------------- |
-| [`base-instructions.md`](base-instructions.md)         | loaded in every session, so kept short                    |
-| [`subagent-instructions.md`](subagent-instructions.md) | followed by the `general-purpose` subagent of each client |
-| [`skills/`](skills/)                                   | loaded when a task calls for them                         |
-| [`disabled/`](disabled/)                               | parked skills, never loaded                               |
-| [`claude/`](claude/)                                   | Claude Code, claude.ai                                    |
-| [`codex/`](codex/)                                     | Codex and the ChatGPT desktop app                         |
-| [`gemini/`](gemini/)                                   | Antigravity CLI                                           |
+| Path                                                                             | What it is                                                    |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| [`instructions/base-instructions.md`](instructions/base-instructions.md)         | loaded in every session, so kept short                        |
+| [`instructions/general-purpose-agent.md`](instructions/general-purpose-agent.md) | defines the `general-purpose` agent, the same in every client |
+| [`skills/`](skills/)                                                             | loaded when a task calls for them                             |
+| [`disabled/`](disabled/)                                                         | parked skills, never loaded                                   |
+| [`scripts/`](scripts/)                                                           | keep this repo, its copies and `.dotfiles` up to date         |
+| [`claude/`](claude/)                                                             | Claude Code, claude.ai                                        |
+| [`codex/`](codex/)                                                               | Codex and the ChatGPT desktop app                             |
+| [`gemini/`](gemini/)                                                             | Antigravity CLI                                               |
 
 ## Install
 
 `stow` puts links in the home folder that point at this repo. Each client then reads these
 files directly, so an edit here takes effect as soon as it is saved locally.
-The exception is `subagent-instructions.md`: run [`sync-agents.sh`](sync-agents.sh) after
-editing it.
+The exception is `instructions/general-purpose-agent.md`: run
+[`copy-general-purpose-agent.sh`](scripts/copy-general-purpose-agent.sh) after editing it.
 
-1. Clone this repo to `~/Projects/skills`, and install `stow` and `gitleaks`.
+1. Clone this repo to `~/Projects/skills`, where the hooks look for it, and install `stow`
+   and `gitleaks`.
 2. If `~/.claude/skills`, `~/.agents/skills` or `~/.codex/agents` already exists as a normal
    folder, rename it as backup. `stow` does not replace existing folders.
-3. Create the links, skipping the lines of clients not in use. Codex needs the `claude` line
-   too: the script that keeps this repo up to date is there. Keep the `mkdir`: `stow`
+3. Create the links, skipping the lines of clients not in use. Keep the `mkdir`: `stow`
    links a missing folder whole, and the client would then save its logins and history
    inside this repo.
 
@@ -60,7 +61,8 @@ Pushing to `master` publishes the skills to claude.ai.
 A new folder in `skills/` reaches every client; moving it to `disabled/` removes it from
 all of them. Name it after the task: Codex picks skills by name, not description.
 
-Copied skills stay verbatim. [`upstream.sh`](upstream.sh) compares them with their source
-and pulls updates, and a weekly PR does the same. To copy another, add it to the table and
-to `upstream.tsv` with `-` as the commit, then run `./upstream.sh pull <name>`. The repo is
-public, so only copy what its licence lets me redistribute.
+Copied skills stay verbatim. [`upstream.sh`](scripts/upstream.sh) compares them with their
+source and pulls updates, and a weekly PR does the same. To copy another, add it to the table
+and to `scripts/upstream.tsv` with `-` as the commit, then run
+`scripts/upstream.sh pull <name>`. The repo is public, so only copy what its licence lets me
+redistribute.

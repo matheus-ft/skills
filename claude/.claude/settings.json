@@ -49,7 +49,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "~/.claude/sync/sync.sh",
+            "command": "~/Projects/skills/scripts/pull-repos.sh",
             "timeout": 20
           }
         ]

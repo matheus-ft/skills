@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # Compare the skills copied from other repos (listed in upstream.tsv) with their
 # upstream folders.
-#   ./upstream.sh                  report; exit 1 if any is behind, 2 on an API error
-#   ./upstream.sh pull [name ...]  replace those skills (default: all) with upstream's
+#   upstream.sh                    report; exit 1 if any is behind, 2 on an API error
+#   upstream.sh pull [name ...]    replace those skills (default: all) with upstream's
 #                                  latest, plus the repo licence when the folder has
 #                                  none, and re-pin; review the result with git diff
 # Needs an authenticated gh (GH_TOKEN in CI).
 set -uo pipefail
 
-root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-list="$root/upstream.tsv"
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+list="$root/scripts/upstream.tsv"
 
 # gh would otherwise read the while-loops' stdin and swallow the remaining entries.
 latest() { gh api "repos/$1/commits?path=$2&per_page=1" -q '.[0].sha' </dev/null; }

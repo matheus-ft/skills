@@ -1,0 +1,11 @@
+{
+  "pull-repos": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "~/Projects/skills/scripts/pull-repos.sh --detach",
+        "timeout": 20
+      }
+    ]
+  }
+}

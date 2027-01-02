@@ -238,13 +238,13 @@ l2_left=()
 # A cold prompt cache means the next turn re-reads the whole context.
 [[ $cache_warm == false ]] && l2_left+=("${YEL}cache cold${R}")
 
-# Config repos (sync/repos) with anything pending, in every session, so local
+# Config repos (scripts/pull-repos.txt) with anything pending, in every session, so local
 # edits and waiting PRs stay in view without anyone having to mention them.
-# Counts are read live from git; open PRs come from the cache sync.sh keeps,
+# Counts are read live from git; open PRs come from the cache pull-repos.sh keeps,
 # since asking GitHub on every refresh would be far too slow.
-sync_dir="$HOME/.claude/sync"
-if [[ -r $sync_dir/repos ]]; then
-  prs_cache="${XDG_CACHE_HOME:-$HOME/.cache}/claude-sync/prs"
+repos="$HOME/Projects/skills/scripts/pull-repos.txt"
+if [[ -r $repos ]]; then
+  prs_cache="${XDG_CACHE_HOME:-$HOME/.cache}/pull-repos/prs"
   while IFS= read -r r; do
     [[ -z $r || $r == \#* ]] && continue
     r=${r/#\~/$HOME}
@@ -264,7 +264,7 @@ if [[ -r $sync_dir/repos ]]; then
       name=${r##*/}
       l2_left+=("${D}${name#.}${R}${seg}")
     fi
-  done <"$sync_dir/repos"
+  done <"$repos"
 fi
 if [[ -e $HOME/.claude/settings.json && ! -L $HOME/.claude/settings.json ]]; then
   l2_left+=("${RED}settings.json unlinked${R}")

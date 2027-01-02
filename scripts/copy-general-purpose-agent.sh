@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Copies subagent-instructions.md into each client's `general-purpose` agent, because
-# Claude Code and Codex have no documented way to include a file in an agent's. The
-# rest of those files is specific to the client, and edited there.
+# Copies instructions/general-purpose-agent.md into each client's `general-purpose`
+# agent, because Claude Code and Codex have no documented way to include a file in an
+# agent's. The rest of those files is specific to the client, and edited there.
 #
-#   sync-agents.sh           update the copies
-#   sync-agents.sh --check   fail if one is out of date (the pre-commit hook runs this)
+#   copy-general-purpose-agent.sh           update the copies
+#   copy-general-purpose-agent.sh --check   fail if one is out of date (the pre-commit hook runs this)
 set -euo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")"
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-text=subagent-instructions.md
+text=instructions/general-purpose-agent.md
 check=${1:-}
 stale=0
 new=$(mktemp)
@@ -18,7 +18,7 @@ trap 'rm -f "$new"' EXIT
 compare() {
   cmp -s "$new" "$1" && return
   if [[ $check == --check ]]; then
-    echo "$1 does not match $text: run ./sync-agents.sh" >&2
+    echo "$1 does not match $text: run scripts/copy-general-purpose-agent.sh" >&2
     stale=1
   else
     cat "$new" >"$1"

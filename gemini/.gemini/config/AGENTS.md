@@ -1,1 +1,1 @@
-../../../base-instructions.md
+../../../instructions/base-instructions.md

@@ -25,7 +25,7 @@ jobs:
         id: check
         run: |
           status=0
-          ./upstream.sh > "$RUNNER_TEMP/report.txt" 2>&1 || status=$?
+          scripts/upstream.sh > "$RUNNER_TEMP/report.txt" 2>&1 || status=$?
           cat "$RUNNER_TEMP/report.txt"
           { echo '```'; cat "$RUNNER_TEMP/report.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           echo "status=$status" >> "$GITHUB_OUTPUT"
@@ -37,14 +37,14 @@ jobs:
       - name: Propose the update
         if: steps.check.outputs.status == '1'
         run: |
-          ./upstream.sh pull
+          scripts/upstream.sh pull
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git switch -C "$BRANCH"
           git add -A
           git commit -m "$TITLE" -m "$(cat "$RUNNER_TEMP/report.txt")"
           git push --force origin "$BRANCH"
-          body=$(printf '`./upstream.sh` reported:\n\n```\n%s\n```\n\nAny local edits listed above are overwritten by this update.' "$(cat "$RUNNER_TEMP/report.txt")")
+          body=$(printf '`scripts/upstream.sh` reported:\n\n```\n%s\n```\n\nAny local edits listed above are overwritten by this update.' "$(cat "$RUNNER_TEMP/report.txt")")
           n=$(gh pr list --head "$BRANCH" --state open --json number -q '.[0].number')
           if [ -n "$n" ]; then gh pr edit "$n" --body "$body"; else n=$(gh pr create --head "$BRANCH" --title "$TITLE" --body "$body" | grep -o '[0-9]*$'); fi
           # A bot's PR only reaches the owner through "watching", which is easy to have
